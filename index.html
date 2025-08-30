@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Table with Effects</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f2f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 40px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        th {
+            background-color: #4a90e2;
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .image-cell img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 5px;
+            transition: filter 0.5s ease;
+        }
+
+        /* Visual Effects */
+        .clicked {
+            animation: colorShift 2s infinite alternate;
+            box-shadow: 0 0 15px currentColor;
+        }
+
+        @keyframes colorShift {
+            0% { 
+                filter: hue-rotate(0deg) saturate(1); 
+                color: inherit; 
+            }
+            50% { 
+                filter: hue-rotate(180deg) saturate(1.5); 
+                color: #ff6b6b; 
+            }
+            100% { 
+                filter: hue-rotate(360deg) saturate(2); 
+                color: #4ecdc4; 
+            }
+        }
+
+        .glow-effect {
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            0% { box-shadow: 0 0 5px #ff0000; }
+            25% { box-shadow: 0 0 10px #00ff00; }
+            50% { box-shadow: 0 0 15px #0000ff; }
+            75% { box-shadow: 0 0 10px #ffff00; }
+            100% { box-shadow: 0 0 5px #ff00ff; }
+        }
+
+        .voice-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #333;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .voice-indicator.show {
+            opacity: 1;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            table {
+                font-size: 14px;
+            }
+            
+            th, td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Interactive Table with Visual & Audio Effects</h1>
+        
+        <div class="table-container">
+            <table id="mainTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Image</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr data-text="Ang unang item na may larawan ng bundok na may kulay asul na langit.">
+                        <td>1</td>
+                        <td>Maria</td>
+                        <td>Isang magandang tanawin sa bundok.</td>
+                        <td class="image-cell"><img src="https://picsum.photos/seed/mountain1/200/150.jpg" alt="Mountain landscape"></td>
+                        <td>View Details</td>
+                    </tr>
+                    <tr data-text="Ito ay isang larawan ng dagat na may mga alon at setting sun.">
+                        <td>2</td>
+                        <td>Carlos</td>
+                        <td>Dagat na may maliwanag na araw.</td>
+                        <td class="image-cell"><img src="https://picsum.photos/seed/ocean2/200/150.jpg" alt="Ocean sunset"></td>
+                        <td>View Details</td>
+                    </tr>
+                    <tr data-text="Larawan ng lungsod na may mga gusaling mataas at ilang ulap.">
+                        <td>3</td>
+                        <td>Ana</td>
+                        <td>Lungsod na may modernong arkitektura.</td>
+                        <td class="image-cell"><img src="https://picsum.photos/seed/city3/200/150.jpg" alt="City skyline"></td>
+                        <td>View Details</td>
+                    </tr>
+                    <tr data-text="Isang larawan ng parke na may mga puno at ilang tao naglalaro.">
+                        <td>4</td>
+                        <td>Juan</td>
+                        <td>Parke na may sari-saring uri ng halaman.</td>
+                        <td class="image-cell"><img src="https://picsum.photos/seed/park4/200/150.jpg" alt="Park scene"></td>
+                        <td>View Details</td>
+                    </tr>
+                    <tr data-text="Larawan ng ilog na may malamig na tubig at nakapalibot na gubat.">
+                        <td>5</td>
+                        <td>Luisa</td>
+                        <td>Ilog na may malamig na tubig sa gitna ng gubat.</td>
+                        <td class="image-cell"><img src="https://picsum.photos/seed/river5/200/150.jpg" alt="River in forest"></td>
+                        <td>View Details</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="voice-indicator" id="voiceIndicator">Speaking...</div>
+    </div>
+
+    <script>
+        // Initialize speech synthesis
+        const synth = window.speechSynthesis;
+        let speaking = false;
+
+        function speakText(text) {
+            if (speaking) return; // Prevent overlapping
+            
+            speaking = true;
+            document.getElementById('voiceIndicator').classList.add('show');
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'tl-PH'; // Tagalog language
+            utterance.rate = 0.9; // Slightly slower for better understanding
+            utterance.pitch = 1;
+            
+            utterance.onend = () => {
+                speaking = false;
+                document.getElementById('voiceIndicator').classList.remove('show');
+            };
+            
+            synth.speak(utterance);
+        }
+
+        // Add click event listeners to table rows
+        document.querySelectorAll('#mainTable tbody tr').forEach(row => {
+            row.addEventListener('click', function() {
+                // Remove previous active states
+                document.querySelectorAll('#mainTable tbody tr').forEach(r => {
+                    r.classList.remove('clicked', 'glow-effect');
+                });
+                
+                // Apply effects to clicked row
+                this.classList.add('clicked', 'glow-effect');
+                
+                // Get text from data attribute and speak it
+                const textToSpeak = this.getAttribute('data-text');
+                speakText(textToSpeak);
+            });
+        });
+
+        // Add hover effects for better UX
+        document.querySelectorAll('#mainTable tbody tr').forEach(row => {
+            row.addEventListener('mouseenter', function() {
+                if (!this.classList.contains('clicked')) {
+                    this.style.backgroundColor = '#e8f4fd';
+                }
+            });
+            
+            row.addEventListener('mouseleave', function() {
+                if (!this.classList.contains('clicked')) {
+                    this.style.backgroundColor = '';
+                }
+            });
+        });
+
+        // Add keyboard navigation support
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                const focusedElement = document.activeElement;
+                if (focusedElement.closest('tr')) {
+                    focusedElement.click();
+                }
+            }
+        });
+
+        // Make table focusable
+        document.querySelector('#mainTable').setAttribute('tabindex', '0');
+    </script>
+</body>
+</html>
